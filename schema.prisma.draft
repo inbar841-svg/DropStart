@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Supplier {
+  id        String   @id @default(uuid())
+  name      String
+  apiConfig String
+  products  Product[]
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  title       String
+  description String?
+  basePrice   Decimal
+  status      ProductStatus @default(DRAFT)
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id])
+  variants    ProductVariant[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ProductVariant {
+  id        String  @id @default(uuid())
+  sku       String  @unique
+  price     Decimal
+  inventory Int
+  attributes Json
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Order {
+  id          String   @id @default(uuid())
+  totalAmount Decimal
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  items       OrderItem[]
+  createdAt   DateTime @default(now())
+}
+
+model OrderItem {
+  id       String @id @default(uuid())
+  sku      String
+  quantity Int
+  orderId  String
+  order    Order  @relation(fields: [orderId], references: [id])
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
